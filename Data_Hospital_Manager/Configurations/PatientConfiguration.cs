@@ -13,6 +13,25 @@ namespace Data_Hospital_Manager.Configurations
     {
         public void Configure(EntityTypeBuilder<Patient> builder)
         {
+            builder.Property(p => p.FirstName)
+                .IsRequired()
+                .HasMaxLength(30);
+
+            builder.Property(p => p.LastName)
+                .IsRequired()
+                .HasMaxLength(30);
+
+            builder.Property(p => p.Email)
+                .IsRequired();
+
+            builder.Property(p => p.PhoneNumber)
+                .IsRequired();
+
+            builder.HasOne(p => p.User)
+                .WithOne(u => u.Patient)
+                .HasForeignKey<Patient>(p => p.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasData(
                  new Patient
                  {

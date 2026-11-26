@@ -174,9 +174,18 @@ namespace Hospital_Manager.Controllers
         [ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            await _hospitalService.DeleteHospitalAsync(id);
+            try
+            {
+                await _hospitalService.DeleteHospitalAsync(id);
 
-            return RedirectToAction(nameof(Index));
+                return RedirectToAction(nameof(Index));
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["ErrorMessage"] = ex.Message;
+
+                return RedirectToAction(nameof(Index));
+            }
         }
     }
 }

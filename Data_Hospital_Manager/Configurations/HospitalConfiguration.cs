@@ -14,6 +14,23 @@ namespace Data_Hospital_Manager.Configuration
     {
         public void Configure(EntityTypeBuilder<Hospital> builder)
         {
+            builder.Property(h => h.Name)
+                .IsRequired()
+                .HasMaxLength(50);
+
+            builder.Property(h => h.Address)
+                .IsRequired();
+
+            builder.Property(h => h.Email)
+                .IsRequired();
+
+            builder.Property(h => h.PhoneNumber)
+                .IsRequired();
+
+            builder.Property(h => h.BedsCount)
+                .IsRequired();
+
+            builder.HasData(
             new Hospital
             {
                 Id = 1,
@@ -24,7 +41,7 @@ namespace Data_Hospital_Manager.Configuration
                 BedsCount = 200,
                 CreatedOn = new DateTime(2025, 1, 1),
                 IsDeleted = false
-            };
+            },
             new Hospital
             {
                 Id = 2,
@@ -35,7 +52,7 @@ namespace Data_Hospital_Manager.Configuration
                 BedsCount = 150,
                 CreatedOn = new DateTime(2026, 1, 1),
                 IsDeleted = false
-            };
+            });
         }
     }
 }

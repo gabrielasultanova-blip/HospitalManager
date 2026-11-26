@@ -8,10 +8,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Data_Hospital_Manager.Configurations;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace Data_Hospital_Manager
 {
-    public class HospitalDbContext:DbContext
+    public class HospitalDbContext: IdentityDbContext<User, IdentityRole<Guid>, Guid>
     {
         public HospitalDbContext(DbContextOptions<HospitalDbContext> options)
             : base(options)
@@ -30,28 +32,12 @@ namespace Data_Hospital_Manager
             modelBuilder.Entity<DoctorPatient>()
                 .HasKey(dp => new { dp.DoctorId, dp.PatientId });
 
-            modelBuilder.Entity<DoctorPatient>()
-                .HasOne(dp => dp.Doctor)
-                .WithMany(d => d.DoctorPatients)
-                .HasForeignKey(dp => dp.DoctorId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<DoctorPatient>()
-                .HasOne(dp => dp.Patient)
-                .WithMany(p => p.DoctorPatients)
-                .HasForeignKey(dp => dp.PatientId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<Hospital>()
-                .HasMany(h => h.Doctors)
-                .WithOne(d => d.Hospital)
-                .HasForeignKey(d => d.HospitalId)
-                .OnDelete(DeleteBehavior.Cascade);
-
             modelBuilder.ApplyConfiguration(new HospitalConfiguration());
             modelBuilder.ApplyConfiguration(new DoctorConfiguration());
             modelBuilder.ApplyConfiguration(new PatientConfiguration());
             modelBuilder.ApplyConfiguration(new DoctorPatientConfiguration());
+
+            modelBuilder.ApplyConfiguration(new UserConfiguration());
         }
     }
 }

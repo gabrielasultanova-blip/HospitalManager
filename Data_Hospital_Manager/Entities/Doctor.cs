@@ -38,5 +38,8 @@ namespace Data_Hospital_Manager.Entities
         public Hospital Hospital { get; set; }
 
         public List<DoctorPatient> DoctorPatients { get; set; } = new List<DoctorPatient>();
+
+        public Guid? UserId { get; set; }
+        public User? User { get; set; }
     }
 }
