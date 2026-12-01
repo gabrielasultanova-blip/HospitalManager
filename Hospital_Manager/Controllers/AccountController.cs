@@ -39,8 +39,11 @@ namespace Hospital_Manager.Controllers
 
             if (result.Succeeded)
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Game");
             }
+
+            ModelState.AddModelError("", "Невалидно потребителско име или парола.");   
+            return View(model);
         }
     }
 }
