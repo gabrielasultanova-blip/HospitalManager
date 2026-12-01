@@ -42,7 +42,7 @@ namespace Hospital_Manager.Controllers
                 return RedirectToAction("Index", "Game");
             }
 
-            ModelState.AddModelError("", "Невалидно потребителско име или парола.");   
+            ModelState.AddModelError("", "Невалидно потребителско име или парола.");
             return View(model);
         }
     }
