@@ -7,9 +7,11 @@ using Hospital_Manager.ViewModels.Hospital;
 using Hospital_Manager.ViewModels.Patient;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Hospital_Manager_Core.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Hospital_Manager.Controllers
 {
+    [Authorize(Roles = "Admin, Doctor")]
     public class PatientController : Controller
     {
         private readonly IPatientService patientService;
