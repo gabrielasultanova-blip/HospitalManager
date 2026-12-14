@@ -93,5 +93,11 @@ namespace Hospital_Manager.Controllers
 
             return RedirectToAction("Login", "Account");
         }
+
+        [HttpGet]
+        public IActionResult AccessDenied()
+        {
+            return View();
+        }
     }
 }

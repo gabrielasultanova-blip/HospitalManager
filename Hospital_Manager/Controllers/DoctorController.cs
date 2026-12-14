@@ -125,6 +125,7 @@ namespace Hospital_Manager.Controllers
             return View(model);
         }
 
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int id)
         {
             var doctor = await doctorService.GetDoctorByIdAsync(id);
