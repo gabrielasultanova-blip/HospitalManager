@@ -3,26 +3,16 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
+#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
+
 namespace Data_Hospital_Manager.Migrations
 {
     /// <inheritdoc />
-    public partial class Roli : Migration
+    public partial class NaNovoTablicite : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<Guid>(
-                name: "UserId",
-                table: "Patients",
-                type: "uniqueidentifier",
-                nullable: true);
-
-            migrationBuilder.AddColumn<Guid>(
-                name: "UserId",
-                table: "Doctors",
-                type: "uniqueidentifier",
-                nullable: true);
-
             migrationBuilder.CreateTable(
                 name: "AspNetRoles",
                 columns: table => new
@@ -62,6 +52,25 @@ namespace Data_Hospital_Manager.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AspNetUsers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Hospitals",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    BedsCount = table.Column<int>(type: "int", nullable: false),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Hospitals", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -170,61 +179,125 @@ namespace Data_Hospital_Manager.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.UpdateData(
-                table: "Doctors",
-                keyColumn: "Id",
-                keyValue: 1,
-                column: "UserId",
-                value: null);
+            migrationBuilder.CreateTable(
+                name: "Patients",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FirstName = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    LastName = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Patients", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Patients_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
 
-            migrationBuilder.UpdateData(
-                table: "Doctors",
-                keyColumn: "Id",
-                keyValue: 2,
-                column: "UserId",
-                value: null);
+            migrationBuilder.CreateTable(
+                name: "Doctors",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FirstName = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    LastName = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Specialty = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    HospitalId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Doctors", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Doctors_AspNetUsers_UserId",
+                        column: x => x.UserId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Doctors_Hospitals_HospitalId",
+                        column: x => x.HospitalId,
+                        principalTable: "Hospitals",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
 
-            migrationBuilder.UpdateData(
-                table: "Doctors",
-                keyColumn: "Id",
-                keyValue: 3,
-                column: "UserId",
-                value: null);
+            migrationBuilder.CreateTable(
+                name: "DoctorPatients",
+                columns: table => new
+                {
+                    DoctorId = table.Column<int>(type: "int", nullable: false),
+                    PatientId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DoctorPatients", x => new { x.DoctorId, x.PatientId });
+                    table.ForeignKey(
+                        name: "FK_DoctorPatients_Doctors_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Doctors",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_DoctorPatients_Patients_PatientId",
+                        column: x => x.PatientId,
+                        principalTable: "Patients",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
 
-            migrationBuilder.UpdateData(
+            migrationBuilder.InsertData(
+                table: "Hospitals",
+                columns: new[] { "Id", "Address", "BedsCount", "CreatedOn", "Email", "IsDeleted", "Name", "PhoneNumber" },
+                values: new object[,]
+                {
+                    { 1, "Kazanlak", 200, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "hospital1@example.com", false, "ATAL Kazanlak", "0880123456" },
+                    { 2, "Stara Zagora", 150, new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "hospital2@example.com", false, "UMBAL Stara Zagora", "0880654321" }
+                });
+
+            migrationBuilder.InsertData(
                 table: "Patients",
-                keyColumn: "Id",
-                keyValue: 1,
-                column: "UserId",
-                value: null);
+                columns: new[] { "Id", "Email", "FirstName", "LastName", "PhoneNumber", "UserId" },
+                values: new object[,]
+                {
+                    { 1, "petar.ivanov@gmail.com", "Petar", "Ivanov", "0899123456", null },
+                    { 2, "anna.petrova@gmail.com", "Anna", "Petrova", "0899234567", null },
+                    { 3, "nikolay.georgiev@gmail.com", "Nikolay", "Georgiev", "0899345678", null }
+                });
 
-            migrationBuilder.UpdateData(
-                table: "Patients",
-                keyColumn: "Id",
-                keyValue: 2,
-                column: "UserId",
-                value: null);
-
-            migrationBuilder.UpdateData(
-                table: "Patients",
-                keyColumn: "Id",
-                keyValue: 3,
-                column: "UserId",
-                value: null);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Patients_UserId",
-                table: "Patients",
-                column: "UserId",
-                unique: true,
-                filter: "[UserId] IS NOT NULL");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Doctors_UserId",
+            migrationBuilder.InsertData(
                 table: "Doctors",
-                column: "UserId",
-                unique: true,
-                filter: "[UserId] IS NOT NULL");
+                columns: new[] { "Id", "Email", "FirstName", "HospitalId", "LastName", "PhoneNumber", "Specialty", "UserId" },
+                values: new object[,]
+                {
+                    { 1, "ivan.petrov@hospital.bg", "Ivan", 1, "Petrov", "0888123456", "Cardiology", null },
+                    { 2, "maria.ivanova@hospital.bg", "Maria", 1, "Ivanova", "0888234567", "Neurology", null },
+                    { 3, "georgi.dimitrov@hospital.bg", "Georgi", 2, "Dimitrov", "0888345678", "Surgery", null }
+                });
+
+            migrationBuilder.InsertData(
+                table: "DoctorPatients",
+                columns: new[] { "DoctorId", "PatientId" },
+                values: new object[,]
+                {
+                    { 1, 1 },
+                    { 1, 2 },
+                    { 2, 2 },
+                    { 2, 3 },
+                    { 3, 1 },
+                    { 3, 3 }
+                });
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
@@ -265,34 +338,34 @@ namespace Data_Hospital_Manager.Migrations
                 unique: true,
                 filter: "[NormalizedUserName] IS NOT NULL");
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_Doctors_AspNetUsers_UserId",
+            migrationBuilder.CreateIndex(
+                name: "IX_DoctorPatients_PatientId",
+                table: "DoctorPatients",
+                column: "PatientId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Doctors_HospitalId",
+                table: "Doctors",
+                column: "HospitalId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Doctors_UserId",
                 table: "Doctors",
                 column: "UserId",
-                principalTable: "AspNetUsers",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
+                unique: true,
+                filter: "[UserId] IS NOT NULL");
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_Patients_AspNetUsers_UserId",
+            migrationBuilder.CreateIndex(
+                name: "IX_Patients_UserId",
                 table: "Patients",
                 column: "UserId",
-                principalTable: "AspNetUsers",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
+                unique: true,
+                filter: "[UserId] IS NOT NULL");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_Doctors_AspNetUsers_UserId",
-                table: "Doctors");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_Patients_AspNetUsers_UserId",
-                table: "Patients");
-
             migrationBuilder.DropTable(
                 name: "AspNetRoleClaims");
 
@@ -309,26 +382,22 @@ namespace Data_Hospital_Manager.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
+                name: "DoctorPatients");
+
+            migrationBuilder.DropTable(
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
+                name: "Doctors");
+
+            migrationBuilder.DropTable(
+                name: "Patients");
+
+            migrationBuilder.DropTable(
+                name: "Hospitals");
+
+            migrationBuilder.DropTable(
                 name: "AspNetUsers");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Patients_UserId",
-                table: "Patients");
-
-            migrationBuilder.DropIndex(
-                name: "IX_Doctors_UserId",
-                table: "Doctors");
-
-            migrationBuilder.DropColumn(
-                name: "UserId",
-                table: "Patients");
-
-            migrationBuilder.DropColumn(
-                name: "UserId",
-                table: "Doctors");
         }
     }
 }
