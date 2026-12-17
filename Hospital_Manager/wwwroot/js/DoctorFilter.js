@@ -37,7 +37,11 @@
         // Колона с линкове за действия
         let actions = document.createElement("td");
 
-        ["Edit", "Details", "Delete"].forEach(function (action, index) {
+        let allowedActions = IsAdmin //new
+            ? ["Edit", "Details", "Delete"]
+            : ["Details"];
+
+        allowedActions.forEach(function (action, index) {
             if (index > 0) {
                 actions.appendChild(document.createTextNode(" | "));
             }

@@ -116,9 +116,29 @@
                     @Html.DisplayFor(modelItem => item.BedsCount)
                 </td>
                 <td>
-                    <a asp-controller="Hospital" asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <p>
+                            <a asp-action="Create">Create New Doctor</a>
+                        </p>
+                    }
+
+                    @if(User.IsInRole("Admin"))
+                    {
+                        <p>
+                            <a asp-controller="Hospital" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                            <text> | </text>
+                        </p>
+                    }
+
+                   @if(User.IsInRole("Admin"))
+                    {
+                        <p>
+                            <a asp-controller="Hospital" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                        </p>
+                    }
+    
                     <a asp-controller="Hospital" asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                    <a asp-controller="Hospital" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
                 </td>
             </tr>
         }

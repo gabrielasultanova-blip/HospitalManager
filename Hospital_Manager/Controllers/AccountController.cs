@@ -1,7 +1,9 @@
 ﻿using Data_Hospital_Manager.Entities;
 using Hospital_Manager.ViewModels.User;
+using Hospital_Manager_Core.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Hospital_Manager.Controllers
 {
@@ -9,11 +11,19 @@ namespace Hospital_Manager.Controllers
     {
         private readonly SignInManager<User> signInManager;
         private readonly UserManager<User> userManager;
+        private readonly IHospitalService hospitalService;
 
-        public AccountController(SignInManager<User> signInManager, UserManager<User> userManager)
+
+        public AccountController(SignInManager<User> signInManager, UserManager<User> userManager, IHospitalService hospitalSservice)
         {
             this.signInManager = signInManager;
             this.userManager = userManager;
+            this.hospitalService = hospitalService;
+        }
+
+        private async Task PopulateRegisterDropdowns() //GetAll hospitals
+        {
+            ViewBag.Hospitals = new SelectList(await hospitalService.GetAllHospitalsAsync(), "Id", "Name");
         }
 
         [HttpGet]
@@ -47,8 +57,10 @@ namespace Hospital_Manager.Controllers
         }
 
         [HttpGet]
-        public IActionResult Register()
+        public async Task<IActionResult> RegisterAsync()
         {
+            await PopulateRegisterDropdowns();
+
             return View();
         }
 

@@ -17,6 +17,7 @@ namespace Hospital_Manager.ViewModels.Doctor
 
         public string HospitalName { get; set; }
 
+        public List<string> Patients { get; set; } = new List<string>();
 
     }
 }
