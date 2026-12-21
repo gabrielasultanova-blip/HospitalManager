@@ -110,5 +110,10 @@ namespace Hospital_Manager_Core.Services
         {
             return AddDoctorAsync(doctor);
         }
+
+        public async Task<Doctor?> GetDoctorByUserIdAsync(Guid userId)
+        {
+            return await context_new.Doctors.FirstOrDefaultAsync(d => d.UserId == userId);
+        }
     }
 }

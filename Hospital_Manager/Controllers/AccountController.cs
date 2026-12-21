@@ -12,13 +12,17 @@ namespace Hospital_Manager.Controllers
         private readonly SignInManager<User> signInManager;
         private readonly UserManager<User> userManager;
         private readonly IHospitalService hospitalService;
+        private readonly IDoctorService doctorService;
+        private readonly IPatientService patientService;
 
 
-        public AccountController(SignInManager<User> signInManager, UserManager<User> userManager, IHospitalService hospitalService)
+        public AccountController(SignInManager<User> signInManager, UserManager<User> userManager, IHospitalService hospitalService, IDoctorService doctorService, IPatientService patientService)
         {
             this.signInManager = signInManager;
             this.userManager = userManager;
             this.hospitalService = hospitalService;
+            this.doctorService = doctorService;
+            this.patientService = patientService;
         }
 
         private async Task PopulateRegisterDropdowns() //GetAll hospitals
@@ -39,6 +43,20 @@ namespace Hospital_Manager.Controllers
             if (!ModelState.IsValid)
             {
                 return View(model);
+            }
+
+            var user = await userManager.FindByNameAsync(model.Username);
+
+            if( user != null && await userManager.IsInRoleAsync(user, "Doctor"))
+            {
+                var doctor = await doctorService.GetDoctorByUserIdAsync(user.Id);
+
+                if( doctor == null || !doctor.IsAccepted)
+                {
+                    ModelState.AddModelError("", "Вашият акаунт все още не е одобрен от администратора.");
+
+                    return View(model);
+                }
             }
 
             var result = await signInManager.PasswordSignInAsync(
@@ -68,10 +86,30 @@ namespace Hospital_Manager.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
-            await PopulateRegisterDropdowns();
+
+            if (model.Role != "Doctor" && model.Role != "Patient")
+            {
+                ModelState.AddModelError("Role", "Choose a role");
+            }
+
+            if (model.Role == "Doctor")
+            {
+                if (string.IsNullOrWhiteSpace(model.Specialty))
+                {
+                    ModelState.AddModelError("Specialty", "Specialty is required for doctors.");
+                }
+
+                var hospital = await hospitalService.GetAllHospitalsAsync();
+
+                if (!hospital.Any(h => h.Id == model.HospitalId))
+                {
+                    ModelState.AddModelError("HospitalId", "Invalid hospital selection.");
+                }
+            }
 
             if (!ModelState.IsValid)
             {
+                await PopulateRegisterDropdowns();
                 return View(model);
             }
 
@@ -81,14 +119,51 @@ namespace Hospital_Manager.Controllers
                 FirstName = model.FirstName,
                 LastName = model.LastName,
                 UserName = model.Username,
-                Email = model.Email
+                Email = model.Email,
+                PhoneNumber = model.PhoneNumber
             };
 
             var result = await userManager.CreateAsync(user, model.Password);
 
             if (result.Succeeded)
             {
+                var roleResult = await userManager.AddToRoleAsync(user, model.Role);
+
+                if (!roleResult.Succeeded)
+                {
+                    throw new Exception("Failed to assign role to user.");
+                }
+
+                if (model.Role == "Doctor")
+                {
+                    var doctor = new Doctor
+                    {
+                        UserId = user.Id,
+                        FirstName = model.FirstName,
+                        LastName = model.LastName,
+                        Email = model.Email,
+                        PhoneNumber = model.PhoneNumber,
+                        Specialty = model.Specialty,
+                        HospitalId = model.HospitalId.Value,
+                        IsAccepted = false
+                    };
+                    await doctorService.AddDoctorAsync(doctor);
+                }
+                else if (model.Role == "Patient")
+                {
+                    var patient = new Patient
+                    {
+                        UserId = user.Id,
+                        FirstName = model.FirstName,
+                        LastName = model.LastName,
+                        Email = model.Email,
+                        PhoneNumber = model.PhoneNumber
+                    };
+                    await patientService.AddPatientAsync(patient);
+                }
+
                 return RedirectToAction("Login");
+
             }
 
             foreach (var error in result.Errors)
@@ -96,8 +171,13 @@ namespace Hospital_Manager.Controllers
                 ModelState.AddModelError("", error.Description);
             }
 
+            await PopulateRegisterDropdowns();
+
             return View(model);
         }
+    
+  
+        
 
         [HttpPost]
         [ValidateAntiForgeryToken]
