@@ -33,6 +33,7 @@
         <label asp-for="Email">Имейл</label>
         <input asp-for="Email" type="email" class="form-control" />
         <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
 
     <div class="mb-3">
         <label asp-for="Password">Парола</label>
@@ -58,18 +59,41 @@
 
     <div class="mb-3">
         <label asp-for="PhoneNumber">Phone number</label>
-            <input asp-for="PhoneNumber" class="form-control" />
-            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+        <input asp-for="PhoneNumber" class="form-control" />
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+
+    <div id="doctorFields" style="display:none">
+
+        <div class="mb-3">
+            <label asp-for="Specialty">Specialty</label>
+            <input asp-for="Specialty" class="form-control" />
+            <span asp-validation-for="Specialty" class="text-danger"></span>
         </div>
 
-    <button type="submit" class="btn btn-primary">Регистрация</button>
+        <div class="mb-3">
+            <label asp-for="HospitalId">Hospital</label>
+            <select asp-for="HospitalId"
+                    asp-items="ViewBag.Hospitals"
+                    class="form-select">
+                <option value="">Choose Hospital</option>
+            </select>
+            <span asp-validation-for="HospitalId" class="text-danger"></span>
+        </div>
 
-    <a asp-controller="Account" asp-action="Login" class="btn-secondary">
-        Вход
-    </a>
+    </div>
+
+    <button type="submit" class="btn btn-success">Регистрация</button>
+
+    <a asp-controller="Account"
+       asp-action="Login"
+       class="btn btn-secondary">Вход</a>
+
 </form>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-}
 
+    <script src="~/js/Register.js"
+            asp-append-version="true"></script>
+}

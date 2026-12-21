@@ -14,7 +14,7 @@ namespace Hospital_Manager.Controllers
         private readonly IHospitalService hospitalService;
 
 
-        public AccountController(SignInManager<User> signInManager, UserManager<User> userManager, IHospitalService hospitalSservice)
+        public AccountController(SignInManager<User> signInManager, UserManager<User> userManager, IHospitalService hospitalService)
         {
             this.signInManager = signInManager;
             this.userManager = userManager;
@@ -68,6 +68,8 @@ namespace Hospital_Manager.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
+            await PopulateRegisterDropdowns();
+
             if (!ModelState.IsValid)
             {
                 return View(model);
