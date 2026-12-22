@@ -37,13 +37,17 @@
 
     <div class="mb-3">
         <label asp-for="Password">Парола</label>
-        <input asp-for="Password" type="password" class="form-control" />
+        <input asp-for="Password" type="password"
+               autocomplete="new-password" class="form-control" />
         <span asp-validation-for="Password" class="text-danger"></span>
     </div>
 
     <div class="mb-3">
-        <label asp-for="ConfirmPassword" class="form-label">Потвърди парола</label>
-        <input asp-for="ConfirmPassword" type="password" class="form-control" />
+        <label asp-for="ConfirmPassword" class="form-label">
+            Потвърди парола
+        </label>
+        <input asp-for="ConfirmPassword" type="password"
+               autocomplete="new-password" class="form-control" />
         <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
     </div>
 
