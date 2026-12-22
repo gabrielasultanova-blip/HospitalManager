@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Data_Hospital_Manager.Migrations
 {
     [DbContext(typeof(HospitalDbContext))]
-    [Migration("20261214111022_NaNovoTablicite")]
-    partial class NaNovoTablicite
+    [Migration("20261222081918_AidePak")]
+    partial class AidePak
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -44,6 +44,9 @@ namespace Data_Hospital_Manager.Migrations
 
                     b.Property<int>("HospitalId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsAccepted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -79,6 +82,7 @@ namespace Data_Hospital_Manager.Migrations
                             Email = "ivan.petrov@hospital.bg",
                             FirstName = "Ivan",
                             HospitalId = 1,
+                            IsAccepted = false,
                             LastName = "Petrov",
                             PhoneNumber = "0888123456",
                             Specialty = "Cardiology"
@@ -89,6 +93,7 @@ namespace Data_Hospital_Manager.Migrations
                             Email = "maria.ivanova@hospital.bg",
                             FirstName = "Maria",
                             HospitalId = 1,
+                            IsAccepted = false,
                             LastName = "Ivanova",
                             PhoneNumber = "0888234567",
                             Specialty = "Neurology"
@@ -99,6 +104,7 @@ namespace Data_Hospital_Manager.Migrations
                             Email = "georgi.dimitrov@hospital.bg",
                             FirstName = "Georgi",
                             HospitalId = 2,
+                            IsAccepted = false,
                             LastName = "Dimitrov",
                             PhoneNumber = "0888345678",
                             Specialty = "Surgery"

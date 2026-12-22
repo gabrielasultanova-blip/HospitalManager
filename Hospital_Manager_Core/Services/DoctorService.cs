@@ -19,10 +19,10 @@ namespace Hospital_Manager_Core.Services
             context_new = context;
         }
 
-        public async Task<Task<int>> AddDoctorAsync(Doctor doctor)
+        public async Task AddDoctorAsync(Doctor doctor)
         {
             context_new.Doctors.Add(doctor);
-            return context_new.SaveChangesAsync();
+            await context_new.SaveChangesAsync();
         }
 
         public async Task DeleteDoctorAsync(int id)
@@ -47,7 +47,9 @@ namespace Hospital_Manager_Core.Services
 
         public async Task<List<Doctor>> GetAllDoctorsAsync(string? search = null, string? specialty = null, string? sortOrder = null)
         {
-            var query = context_new.Doctors.Include(d => d.Hospital).Where(d => true);
+            IQueryable<Doctor> query = context_new.Doctors
+            .Include(d => d.Hospital)
+            .Where(d => d.IsAccepted);
 
             //Search by name or last name
             if (!string.IsNullOrEmpty(search))
@@ -103,12 +105,7 @@ namespace Hospital_Manager_Core.Services
                 .Include(d => d.Hospital)
                 .Include(d => d.DoctorPatients)
                 .ThenInclude(dp => dp.Patient)
-                .FirstOrDefaultAsync(d => d.Id == id);
-        }
-
-        Task IDoctorService.AddDoctorAsync(Doctor doctor)
-        {
-            return AddDoctorAsync(doctor);
+                .FirstOrDefaultAsync(d => d.Id == id && d.IsAccepted);
         }
 
         public async Task<Doctor?> GetDoctorByUserIdAsync(Guid userId)

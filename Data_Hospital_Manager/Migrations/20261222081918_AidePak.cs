@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Data_Hospital_Manager.Migrations
 {
     /// <inheritdoc />
-    public partial class NaNovoTablicite : Migration
+    public partial class AidePak : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -213,6 +213,7 @@ namespace Data_Hospital_Manager.Migrations
                     Specialty = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsAccepted = table.Column<bool>(type: "bit", nullable: false),
                     HospitalId = table.Column<int>(type: "int", nullable: false),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
                 },
@@ -278,12 +279,12 @@ namespace Data_Hospital_Manager.Migrations
 
             migrationBuilder.InsertData(
                 table: "Doctors",
-                columns: new[] { "Id", "Email", "FirstName", "HospitalId", "LastName", "PhoneNumber", "Specialty", "UserId" },
+                columns: new[] { "Id", "Email", "FirstName", "HospitalId", "IsAccepted", "LastName", "PhoneNumber", "Specialty", "UserId" },
                 values: new object[,]
                 {
-                    { 1, "ivan.petrov@hospital.bg", "Ivan", 1, "Petrov", "0888123456", "Cardiology", null },
-                    { 2, "maria.ivanova@hospital.bg", "Maria", 1, "Ivanova", "0888234567", "Neurology", null },
-                    { 3, "georgi.dimitrov@hospital.bg", "Georgi", 2, "Dimitrov", "0888345678", "Surgery", null }
+                    { 1, "ivan.petrov@hospital.bg", "Ivan", 1, false, "Petrov", "0888123456", "Cardiology", null },
+                    { 2, "maria.ivanova@hospital.bg", "Maria", 1, false, "Ivanova", "0888234567", "Neurology", null },
+                    { 3, "georgi.dimitrov@hospital.bg", "Georgi", 2, false, "Dimitrov", "0888345678", "Surgery", null }
                 });
 
             migrationBuilder.InsertData(
